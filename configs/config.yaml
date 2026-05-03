@@ -1,0 +1,101 @@
+# ============================================================
+# AquaSAR — Experiment Configuration
+# Optimized for GTX 1650 (4 GB VRAM) / 8 GB System RAM
+# ============================================================
+
+project:
+  name: "AquaSAR"
+  description: "SAR-Optical Flood Mapping with Multi-Sensor Fusion"
+  seed: 42
+
+# --- Data ---
+data:
+  root_dir: "./data/sen1floods11"          # Where raw dataset lives
+  processed_dir: "./data/processed"        # Normalized tensors cached here
+  
+  # Sentinel-1 SAR bands (VV, VH)
+  sar_bands: [0, 1]                        # Band indices in GeoTIFF
+  
+  # Sentinel-2 optical bands (B2-Blue, B3-Green, B4-Red, B8-NIR, B11-SWIR1, B12-SWIR2)
+  optical_band_names: ["B2", "B3", "B4", "B8", "B11", "B12"]
+  optical_band_indices: [1, 2, 3, 7, 10, 11]   # 0-indexed into 13-band S2 stack
+  
+  # Normalization (computed from training set — update after preprocessing)
+  sar_mean: [-10.1056, -17.0648]           # VV, VH mean in dB (computed from train set)
+  sar_std: [2.2033, 2.7060]                # VV, VH std in dB (computed from train set)
+  optical_mean: [0.0973, 0.0844, 0.0693, 0.1508, 0.0026, 0.1089]  # B2,B3,B4,B8,B11,B12
+  optical_std: [0.0307, 0.0346, 0.0384, 0.0579, 0.0064, 0.0549]   # Computed from train set
+  
+  patch_size: 512                          # Sen1Floods11 chips are 512x512
+  num_workers: 2                           # Limited by 8 GB RAM
+  pin_memory: true
+
+# --- Model ---
+model:
+  encoder: "resnet18"                      # Light encoder for 4 GB VRAM
+  encoder_weights: "imagenet"              # Pretrained (for optical/fusion)
+  num_classes: 1                           # Binary: flood / no-flood
+  
+  # Modality: 'sar', 'optical', 'fusion'
+  modality: "sar"
+  
+  # Fusion type (only used when modality='fusion')
+  # Options: 'early', 'late', 'cross_attention'
+  fusion_type: "early"
+  
+  # Input channels per modality
+  sar_channels: 2                          # VV, VH
+  optical_channels: 6                      # 6 selected S2 bands
+
+# --- Training ---
+training:
+  epochs: 60
+  batch_size: 2                            # 512x512 on 4 GB VRAM with AMP
+  gradient_accumulation_steps: 8           # Effective batch = 16
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  
+  # Scheduler
+  scheduler: "cosine"                      # CosineAnnealingLR
+  min_lr: 1.0e-6
+  warmup_epochs: 3
+  
+  # Loss
+  loss: "dice_bce"                         # Options: 'dice_bce', 'focal', 'bce'
+  dice_weight: 0.5
+  bce_weight: 0.5
+  focal_alpha: 0.75                        # Class weight for flood (minority)
+  focal_gamma: 2.0
+  
+  # Mixed precision (essential for GTX 1650)
+  amp: true
+  
+  # Early stopping
+  patience: 10
+  
+  # Checkpointing
+  save_dir: "./outputs/checkpoints"
+  save_top_k: 3
+
+# --- Evaluation ---
+evaluation:
+  output_dir: "./outputs/evaluation"
+  
+  # Graceful degradation: simulate cloud cover at inference
+  cloud_occlusion_rates: [0.0, 0.25, 0.5, 0.75, 1.0]
+  
+  # Per-country evaluation
+  per_country: true
+
+# --- W&B ---
+wandb:
+  project: "aquasar"
+  entity: null                             # Set to your W&B username
+  log_images_every: 5                      # Log sample predictions every N epochs
+  num_log_images: 8                        # Number of samples to visualize
+
+# --- Ablation ---
+ablation:
+  encoders: ["resnet18", "resnet34"]       # resnet34 may be tight on 4 GB
+  fusion_types: ["early", "late", "cross_attention"]
+  loss_functions: ["dice_bce", "focal"]

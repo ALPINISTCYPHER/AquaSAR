@@ -1,0 +1,40 @@
+# AquaSAR .gitignore
+
+# Data (too large for git)
+data/sen1floods11/
+data/processed/
+*.tif
+*.tiff
+
+# Model checkpoints
+outputs/
+*.pth
+*.pt
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.eggs/
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# W&B
+wandb/
+
+# Temp
+*.tmp
+*.log
