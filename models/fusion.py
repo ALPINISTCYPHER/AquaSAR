@@ -122,9 +122,6 @@ class CrossAttentionFusionUNet(nn.Module):
     are informative for interpreting the other. The cross-attention
     mechanism allows SAR features to "query" optical features (and vice
     versa) to find complementary information.
-    
-    This is the architecture closest to what GalaxEye's AI team would build
-    for their OptoSAR satellite data pipeline.
     """
     
     def __init__(self, sar_ch: int = 2, opt_ch: int = 6, encoder: str = "resnet18", num_heads: int = 4):

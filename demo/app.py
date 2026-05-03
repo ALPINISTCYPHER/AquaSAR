@@ -154,7 +154,7 @@ def create_demo():
     ) as demo:
         gr.Markdown(
             """
-            # 🌊 AquaSAR — Rapid Flood Mapping from SAR
+            # AquaSAR - Rapid Flood Mapping from SAR
             
             Upload a **Sentinel-1 SAR GeoTIFF** to detect flood extent.
             SAR sees through clouds and darkness — critical during monsoon flooding 
@@ -171,7 +171,7 @@ def create_demo():
                     label="Upload SAR GeoTIFF (.tif)",
                     file_types=[".tif", ".tiff"],
                 )
-                predict_btn = gr.Button("🔍 Detect Floods", variant="primary")
+                predict_btn = gr.Button("Detect Floods", variant="primary")
             
             with gr.Column(scale=2):
                 output_image = gr.Image(label="Flood Detection Results", type="filepath")
@@ -187,7 +187,6 @@ def create_demo():
             """
             ---
             **AquaSAR** | SAR-Optical Flood Mapping with Multi-Sensor Fusion  
-            Built for GalaxEye's Mission Drishti — the world's first OptoSAR satellite.  
             Dataset: Sen1Floods11 (Bonafilia et al., CVPR 2020)
             """
         )

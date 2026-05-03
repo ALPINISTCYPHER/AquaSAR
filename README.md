@@ -1,4 +1,4 @@
-<br># 🌊 AquaSAR — Rapid Flood Mapping When Optical Satellites Go Blind
+# AquaSAR - Rapid Flood Mapping with SAR and Optical Fusion
 
 <p align="center">
   <b>SAR-Optical Multi-Sensor Fusion for All-Weather Flood Extent Segmentation</b><br>
@@ -13,11 +13,9 @@ Every monsoon season, India loses ~1,500 lives and ₹30,000+ crore to flooding.
 
 **SAR (Synthetic Aperture Radar) sees through clouds, rain, and darkness.** But raw SAR imagery is noisy, speckled, and unintuitive. This project builds the deep learning models that convert raw SAR backscatter into actionable flood extent maps — and demonstrates that **fusing SAR with optical data (when available) outperforms either sensor alone**.
 
-> This is directly relevant to [GalaxEye's Mission Drishti](https://galaxeye.space) — the world's first OptoSAR satellite combining SAR and multispectral sensors on a single platform.
-
 ## Key Results
 
-| Model | IoU ↑ | F1 ↑ |
+| Model | IoU | F1 |
 |---|---|---|
 | **SAR-Only** (VV+VH) | `70.35%` | `82.59%` |
 | **Optical-Only** (6-band S2) | `73.11%` | `84.47%` |
@@ -72,11 +70,11 @@ The early fusion model degrades gracefully as optical becomes unavailable — cr
 
 ### Fusion Strategies
 
-1. **Early Fusion**: Concatenate SAR (2ch) + optical (6ch) → 8-channel input → single U-Net. Simple but effective when modalities are complementary at pixel level.
+1. **Early Fusion**: Concatenate SAR (2ch) + optical (6ch) into 8-channel input for a single U-Net. Simple but effective when modalities are complementary at pixel level.
 
-2. **Late Fusion**: Two separate ResNet-18 encoders (one for SAR, one for optical) → merge features at bottleneck → shared decoder. Allows each encoder to learn modality-specific features.
+2. **Late Fusion**: Two separate ResNet-18 encoders (one for SAR, one for optical), merging features at bottleneck for a shared decoder. Allows each encoder to learn modality-specific features.
 
-3. **Cross-Attention Fusion**: Dual encoders with bidirectional transformer-style attention at each scale. SAR features "query" optical features to find complementary information. Most powerful but most compute-intensive.
+3. **Cross-Attention Fusion**: Dual encoders with bidirectional transformer-style attention at each scale. SAR features query optical features to find complementary information. Most powerful but most compute-intensive.
 
 ## Dataset: Sen1Floods11
 
@@ -168,14 +166,14 @@ AquaSAR/
 
 ## Technical Highlights
 
-- **Rasterio-backed data pipeline**: Direct GeoTIFF loading with proper CRS handling — no GDAL abstraction leaks
+- **Rasterio-backed data pipeline**: Direct GeoTIFF loading with proper CRS handling.
 - **SAR-specific preprocessing**: dB normalization, speckle-aware augmentation, VV/VH backscatter clipping
-- **Mixed precision training**: FP16 with gradient scaling — fits ResNet-18 U-Net on 4 GB VRAM
+- **Mixed precision training**: FP16 with gradient scaling. Fits ResNet-18 U-Net on 4 GB VRAM.
 - **Gradient accumulation**: Effective batch size 16 from physical batch size 4
 - **Valid mask handling**: Sen1Floods11 has no-data pixels (label=-1) properly masked in loss and metrics
-- **Geographic test split**: India + USA held out for testing — zero spatial leakage
-- **Per-country evaluation**: Performance breakdown by flood event — identifies geographic failure modes
-- **Graceful degradation**: IoU vs cloud cover % — proves SAR maintains capability when optical fails
+- **Geographic test split**: India + USA held out for testing.
+- **Per-country evaluation**: Performance breakdown by flood event.
+- **Graceful degradation**: IoU vs cloud cover percentage. Proves SAR maintains capability when optical fails.
 
 ## Hardware Requirements
 
@@ -188,7 +186,6 @@ Trained and tested on:
 
 - Bonafilia, D., Tellman, B., Anderson, T., Issenberg, E. (2020). *Sen1Floods11: a georeferenced dataset to train and test deep learning flood algorithms for Sentinel-1.* CVPR Workshops.
 - Iakubovskii, P. (2019). *Segmentation Models Pytorch.* GitHub.
-- GalaxEye Space. *Mission Drishti — World's First OptoSAR Imaging Satellite.* [galaxeye.space](https://galaxeye.space)
 
 ## License
 

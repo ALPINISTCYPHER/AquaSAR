@@ -97,8 +97,8 @@ def graceful_degradation_experiment(
     Test how fusion model degrades as optical becomes unavailable.
     
     Simulates increasing cloud cover by zeroing out optical pixels.
-    This is the key experiment that proves GalaxEye's thesis:
-    fusion > SAR alone, and the system degrades gracefully.
+    This experiment demonstrates that the fusion system degrades
+    gracefully when optical data is blocked.
     """
     print("\n" + "="*60)
     print("  Graceful Degradation Experiment")
